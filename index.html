@@ -3878,6 +3878,7 @@ window.ALARM_AUDIO = (function () {
     const css = document.createElement('style');
     css.textContent = `
 body.gb { background: #c7c9cf; }
+body.gb, body.gb * { -webkit-user-select: none !important; user-select: none !important; -webkit-touch-callout: none !important; -webkit-tap-highlight-color: transparent; }
 #gb { position: fixed; inset: 0; display: grid; justify-items: center; align-items: center; touch-action: none; background: #c7c9cf;
   grid-template: "scr scr" auto "dpad ab" auto "ss ss" auto "tp tp" 1fr / 1fr 1fr; row-gap: 12px;
   padding: max(12px, env(safe-area-inset-top)) 16px max(14px, env(safe-area-inset-bottom));
@@ -3926,7 +3927,10 @@ body.gb { background: #c7c9cf; }
     gb.querySelector('#gb-cv').appendChild(canvas);
     const buzz = () => { try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) { /* egal */ } };
     gb.addEventListener('pointerdown', e => e.preventDefault());
-    gb.addEventListener('contextmenu', e => e.preventDefault());
+    /* langes Drücken: kein Markieren, kein «Suchen»-Menü, keine Lupe */
+    ['contextmenu', 'selectstart', 'dragstart'].forEach(ev => document.addEventListener(ev, e => e.preventDefault()));
+    document.addEventListener('selectionchange', () => { const sel = window.getSelection && window.getSelection(); if (sel && sel.rangeCount) sel.removeAllRanges(); });
+    gb.addEventListener('touchstart', e => { if (e.cancelable) e.preventDefault(); }, { passive: false });
     gb.querySelectorAll('button').forEach(bt => {
       const b = bt.dataset.b;
       let on = false;
